@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe AI</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    text-align:center;
+    margin:0;
+    background:linear-gradient(135deg,#ff6b6b,#4ecdc4,#45b7d1);
+    color:white;
+}
+
+h1{
+    margin-top:20px;
+}
+
+#menu{
+    margin-top:40px;
+}
+
+.level-btn{
+    padding:15px 30px;
+    margin:10px;
+    border:none;
+    border-radius:30px;
+    font-size:18px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.easy{background:#4caf50;color:white;}
+.normal{background:#ff9800;color:white;}
+.hard{background:#f44336;color:white;}
+
+.board{
+    display:none;
+    grid-template-columns:repeat(3,120px);
+    gap:10px;
+    justify-content:center;
+    margin:30px auto;
+}
+
+.cell{
+    width:120px;
+    height:120px;
+    border:none;
+    border-radius:15px;
+    background:white;
+    font-size:50px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.cell:hover{
+    transform:scale(1.05);
+}
+
+#msg{
+    font-size:24px;
+}
+
+.restart{
+    display:none;
+    padding:12px 25px;
+    border:none;
+    border-radius:20px;
+    background:gold;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.popup{
+    display:none;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    color:black;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 0 20px black;
+}
+
+.show{
+    display:block;
+}
+
+.confetti{
+    position:fixed;
+    width:10px;
+    height:10px;
+    top:-10px;
+    animation:fall 3s linear forwards;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(100vh) rotate(720deg);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Tic Tac Toe AI</h1>
+
+<div id="menu">
+    <h2>Select Difficulty</h2>
+
+    <button class="level-btn easy"
+    onclick="startGame('easy')">
+    Easy
+    </button>
+
+    <button class="level-btn normal"
+    onclick="startGame('normal')">
+    Normal
+    </button>
+
+    <button class="level-btn hard"
+    onclick="startGame('hard')">
+    Hard
+    </button>
+</div>
+
+<div class="board" id="board">
+
+<button class="cell" onclick="playerMove(0)"></button>
+<button class="cell" onclick="playerMove(1)"></button>
+<button class="cell" onclick="playerMove(2)"></button>
+
+<button class="cell" onclick="playerMove(3)"></button>
+<button class="cell" onclick="playerMove(4)"></button>
+<button class="cell" onclick="playerMove(5)"></button>
+
+<button class="cell" onclick="playerMove(6)"></button>
+<button class="cell" onclick="playerMove(7)"></button>
+<button class="cell" onclick="playerMove(8)"></button>
+
+</div>
+
+<h2 id="msg"></h2>
+
+<button class="restart" id="restart"
+onclick="resetGame()">
+🔄 Restart
+</button>
+
+<div class="popup" id="popup">
+<h2 id="winnerText"></h2>
+<button onclick="closePopup()">
+Play Again
+</button>
+</div>
+
+<script>
+
+let difficulty="";
+let board=["","","","","","","","",""];
+let gameOver=false;
+
+const winPatterns=[
+[0,1,2],[3,4,5],[6,7,8],
+[0,3,6],[1,4,7],[2,5,8],
+[0,4,8],[2,4,6]
+];
+
+function startGame(level){
+
+difficulty=level;
+
+document.getElementById("menu").style.display="none";
+document.getElementById("board").style.display="grid";
+document.getElementById("restart").style.display="inline-block";
+
+document.getElementById("msg").innerText=
+"Your Turn (X) | "+level.toUpperCase();
+}
+
+function playerMove(index){
+
+if(board[index]!=="" || gameOver) return;
+
+placeMove(index,"X","#ff1744");
+
+if(checkEnd("X")) return;
+
+setTimeout(computerMove,500);
+}
+
+function computerMove(){
+
+if(gameOver) return;
+
+let move;
+
+if(difficulty==="easy"){
+move=randomMove();
+}
+else if(difficulty==="normal"){
+
+if(Math.random()<0.5){
+move=smartMove();
+}else{
+move=randomMove();
+}
+
+}
+else{
+move=smartMove();
+}
+
+placeMove(move,"O","#2962ff");
+
+checkEnd("O");
+}
+
+function randomMove(){
+
+let empty=[];
+
+for(let i=0;i<9;i++){
+if(board[i]===""){
+empty.push(i);
+}
+}
+
+return empty[Math.floor(Math.random()*empty.length)];
+}
+
+function smartMove(){
+
+for(let i=0;i<9;i++){
+
+if(board[i]===""){
+
+board[i]="O";
+
+if(checkWinner("O")){
+board[i]="";
+return i;
+}
+
+board[i]="";
+}
+}
+
+for(let i=0;i<9;i++){
+
+if(board[i]===""){
+
+board[i]="X";
+
+if(checkWinner("X")){
+board[i]="";
+return i;
+}
+
+board[i]="";
+}
+}
+
+return randomMove();
+}
+
+function placeMove(index,symbol,color){
+
+board[index]=symbol;
+
+let cells=document.querySelectorAll(".cell");
+
+cells[index].innerText=symbol;
+cells[index].style.color=color;
+}
+
+function checkWinner(player){
+
+for(let p of winPatterns){
+
+let[a,b,c]=p;
+
+if(
+board[a]===player &&
+board[b]===player &&
+board[c]===player
+){
+return true;
+}
+}
+
+return false;
+}
+
+function checkEnd(player){
+
+if(checkWinner(player)){
+
+gameOver=true;
+
+document.getElementById("winnerText").innerText=
+player==="X"
+?"🏆 You Win!"
+:"🤖 Computer Wins!";
+
+document.getElementById("popup").classList.add("show");
+
+createConfetti();
+
+return true;
+}
+
+if(!board.includes("")){
+
+gameOver=true;
+
+document.getElementById("winnerText").innerText=
+"🤝 Match Draw";
+
+document.getElementById("popup").classList.add("show");
+
+return true;
+}
+
+return false;
+}
+
+function resetGame(){
+
+board=["","","","","","","","",""];
+gameOver=false;
+
+let cells=document.querySelectorAll(".cell");
+
+cells.forEach(cell=>{
+cell.innerText="";
+});
+
+document.getElementById("msg").innerText=
+"Your Turn (X) | "+difficulty.toUpperCase();
+}
+
+function closePopup(){
+
+document.getElementById("popup").classList.remove("show");
+resetGame();
+}
+
+function createConfetti(){
+
+for(let i=0;i<100;i++){
+
+let div=document.createElement("div");
+
+div.className="confetti";
+
+div.style.left=Math.random()*100+"vw";
+
+div.style.background=
+`hsl(${Math.random()*360},100%,50%)`;
+
+document.body.appendChild(div);
+
+setTimeout(()=>{
+div.remove();
+},3000);
+}
+}
+
+</script>
+
+</body>
+</html>
