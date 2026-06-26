@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tic Tac Toe AI</title>
+<title>Tic Tac Toe Ultra Hard AI</title>
 
 <style>
 body{
@@ -89,48 +89,30 @@ h1{
 .show{
     display:block;
 }
-
-.confetti{
-    position:fixed;
-    width:10px;
-    height:10px;
-    top:-10px;
-    animation:fall 3s linear forwards;
-}
-
-@keyframes fall{
-    to{
-        transform:translateY(100vh) rotate(720deg);
-    }
-}
 </style>
 </head>
 
 <body>
 
-<h1>🎮 Tic Tac Toe AI</h1>
+<h1>🎮 Tic Tac Toe </h1>
 
 <div id="menu">
-    <h2>Select Difficulty</h2>
+<h2>Select Difficulty</h2>
 
-    <button class="level-btn easy"
-    onclick="startGame('easy')">
-    Easy
-    </button>
+<button class="level-btn easy" onclick="startGame('easy')">
+Easy
+</button>
 
-    <button class="level-btn normal"
-    onclick="startGame('normal')">
-    Normal
-    </button>
+<button class="level-btn normal" onclick="startGame('normal')">
+Normal
+</button>
 
-    <button class="level-btn hard"
-    onclick="startGame('hard')">
-    Hard
-    </button>
+<button class="level-btn hard" onclick="startGame('hard')">
+Hard
+</button>
 </div>
 
 <div class="board" id="board">
-
 <button class="cell" onclick="playerMove(0)"></button>
 <button class="cell" onclick="playerMove(1)"></button>
 <button class="cell" onclick="playerMove(2)"></button>
@@ -142,21 +124,17 @@ h1{
 <button class="cell" onclick="playerMove(6)"></button>
 <button class="cell" onclick="playerMove(7)"></button>
 <button class="cell" onclick="playerMove(8)"></button>
-
 </div>
 
 <h2 id="msg"></h2>
 
-<button class="restart" id="restart"
-onclick="resetGame()">
+<button class="restart" id="restart" onclick="resetGame()">
 🔄 Restart
 </button>
 
 <div class="popup" id="popup">
 <h2 id="winnerText"></h2>
-<button onclick="closePopup()">
-Play Again
-</button>
+<button onclick="closePopup()">Play Again</button>
 </div>
 
 <script>
@@ -172,7 +150,6 @@ const winPatterns=[
 ];
 
 function startGame(level){
-
 difficulty=level;
 
 document.getElementById("menu").style.display="none";
@@ -191,7 +168,7 @@ placeMove(index,"X","#ff1744");
 
 if(checkEnd("X")) return;
 
-setTimeout(computerMove,500);
+setTimeout(computerMove,300);
 }
 
 function computerMove(){
@@ -206,14 +183,14 @@ move=randomMove();
 else if(difficulty==="normal"){
 
 if(Math.random()<0.5){
-move=smartMove();
+move=bestMove();
 }else{
 move=randomMove();
 }
 
 }
 else{
-move=smartMove();
+move=bestMove();
 }
 
 placeMove(move,"O","#2962ff");
@@ -226,15 +203,16 @@ function randomMove(){
 let empty=[];
 
 for(let i=0;i<9;i++){
-if(board[i]===""){
-empty.push(i);
-}
+if(board[i]==="") empty.push(i);
 }
 
 return empty[Math.floor(Math.random()*empty.length)];
 }
 
-function smartMove(){
+function bestMove(){
+
+let bestScore=-Infinity;
+let move=0;
 
 for(let i=0;i<9;i++){
 
@@ -242,31 +220,85 @@ if(board[i]===""){
 
 board[i]="O";
 
-if(checkWinner("O")){
-board[i]="";
-return i;
-}
+let score=minimax(board,false);
 
 board[i]="";
+
+if(score>bestScore){
+bestScore=score;
+move=i;
 }
 }
+}
+
+return move;
+}
+
+function minimax(tempBoard,isMaximizing){
+
+if(checkWinnerBoard(tempBoard,"O")) return 10;
+if(checkWinnerBoard(tempBoard,"X")) return -10;
+
+if(!tempBoard.includes("")) return 0;
+
+if(isMaximizing){
+
+let bestScore=-Infinity;
 
 for(let i=0;i<9;i++){
 
-if(board[i]===""){
+if(tempBoard[i]===""){
 
-board[i]="X";
+tempBoard[i]="O";
 
-if(checkWinner("X")){
-board[i]="";
-return i;
+let score=minimax(tempBoard,false);
+
+tempBoard[i]="";
+
+bestScore=Math.max(bestScore,score);
+}
 }
 
-board[i]="";
+return bestScore;
+
+}else{
+
+let bestScore=Infinity;
+
+for(let i=0;i<9;i++){
+
+if(tempBoard[i]===""){
+
+tempBoard[i]="X";
+
+let score=minimax(tempBoard,true);
+
+tempBoard[i]="";
+
+bestScore=Math.min(bestScore,score);
 }
 }
 
-return randomMove();
+return bestScore;
+}
+}
+
+function checkWinnerBoard(tempBoard,player){
+
+for(let p of winPatterns){
+
+let[a,b,c]=p;
+
+if(
+tempBoard[a]===player &&
+tempBoard[b]===player &&
+tempBoard[c]===player
+){
+return true;
+}
+}
+
+return false;
 }
 
 function placeMove(index,symbol,color){
@@ -310,8 +342,6 @@ player==="X"
 
 document.getElementById("popup").classList.add("show");
 
-createConfetti();
-
 return true;
 }
 
@@ -335,9 +365,7 @@ function resetGame(){
 board=["","","","","","","","",""];
 gameOver=false;
 
-let cells=document.querySelectorAll(".cell");
-
-cells.forEach(cell=>{
+document.querySelectorAll(".cell").forEach(cell=>{
 cell.innerText="";
 });
 
@@ -349,27 +377,6 @@ function closePopup(){
 
 document.getElementById("popup").classList.remove("show");
 resetGame();
-}
-
-function createConfetti(){
-
-for(let i=0;i<100;i++){
-
-let div=document.createElement("div");
-
-div.className="confetti";
-
-div.style.left=Math.random()*100+"vw";
-
-div.style.background=
-`hsl(${Math.random()*360},100%,50%)`;
-
-document.body.appendChild(div);
-
-setTimeout(()=>{
-div.remove();
-},3000);
-}
 }
 
 </script>
